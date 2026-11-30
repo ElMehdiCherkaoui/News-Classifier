@@ -1,0 +1,46 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# Operating systems
+.DS_Store
+Thumbs.db
+
+# Datasets
+data/raw/*
+data/processed/*
+
+# Trained models
+models/keras/*
+models/cbow/*
+models/skipgram/*
+models/final/*
+*.keras
+*.h5
+
+# Generated artifacts
+artifacts/vocabulary/*
+artifacts/embeddings/*
+artifacts/splits/*
+reports/histories/*
+
+# Keep directory structure
+!**/.gitkeep
