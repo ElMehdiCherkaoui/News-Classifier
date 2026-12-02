@@ -37,5 +37,6 @@ RAW_DATA_DIR = DATA_DIR / "raw"
 PROCESSED_DATA_DIR = DATA_DIR / "processed"
 
 MODELS_DIR = ROOT / "models"
+CBOW_MODEL_PATH = MODELS_DIR / "cbow" / "word2vec_cbow.model"
 ARTIFACTS_DIR = ROOT / "artifacts"
 REPORTS_DIR = ROOT / "reports"
