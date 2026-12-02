@@ -38,5 +38,7 @@ PROCESSED_DATA_DIR = DATA_DIR / "processed"
 
 MODELS_DIR = ROOT / "models"
 CBOW_MODEL_PATH = MODELS_DIR / "cbow" / "word2vec_cbow.model"
+SKIPGRAM_MODEL_PATH = MODELS_DIR / "skipgram" / "word2vec_skipgram.model"
 ARTIFACTS_DIR = ROOT / "artifacts"
 REPORTS_DIR = ROOT / "reports"
+WORD2VEC_COMPARISON_PATH = REPORTS_DIR / "word2vec" / "cbow_skipgram_comparison.json"
