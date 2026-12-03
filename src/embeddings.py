@@ -2,6 +2,7 @@ import json
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 
+import numpy as np
 from gensim.models import Word2Vec
 
 from src.config import (
@@ -35,23 +36,51 @@ def prepare_training_corpus(texts: Iterable[str]) -> list[list[str]]:
 def train_cbow_model(
     corpus: Iterable[Sequence[str]],
     save_path: str | Path = CBOW_MODEL_PATH,
+    vector_size: int = EMBEDDING_DIM,
+    window: int = WINDOW,
+    min_count: int = MIN_COUNT,
+    epochs: int = W2V_EPOCHS,
 ) -> Word2Vec:
     """Train and save a deterministic CBOW Word2Vec model."""
-    return _train_word2vec_model(corpus, sg=0, save_path=save_path)
+    return _train_word2vec_model(
+        corpus,
+        sg=0,
+        save_path=save_path,
+        vector_size=vector_size,
+        window=window,
+        min_count=min_count,
+        epochs=epochs,
+    )
 
 
 def train_skipgram_model(
     corpus: Iterable[Sequence[str]],
     save_path: str | Path = SKIPGRAM_MODEL_PATH,
+    vector_size: int = EMBEDDING_DIM,
+    window: int = WINDOW,
+    min_count: int = MIN_COUNT,
+    epochs: int = W2V_EPOCHS,
 ) -> Word2Vec:
     """Train and save Skip-Gram using the shared Word2Vec configuration."""
-    return _train_word2vec_model(corpus, sg=1, save_path=save_path)
+    return _train_word2vec_model(
+        corpus,
+        sg=1,
+        save_path=save_path,
+        vector_size=vector_size,
+        window=window,
+        min_count=min_count,
+        epochs=epochs,
+    )
 
 
 def _train_word2vec_model(
     corpus: Iterable[Sequence[str]],
     sg: int,
     save_path: str | Path,
+    vector_size: int = EMBEDDING_DIM,
+    window: int = WINDOW,
+    min_count: int = MIN_COUNT,
+    epochs: int = W2V_EPOCHS,
 ) -> Word2Vec:
     sentences = [list(sentence) for sentence in corpus]
     if not sentences or any(not sentence for sentence in sentences):
@@ -60,9 +89,9 @@ def _train_word2vec_model(
         raise ValueError("Every corpus token must be a non-empty string.")
 
     model = Word2Vec(
-        vector_size=EMBEDDING_DIM,
-        window=WINDOW,
-        min_count=MIN_COUNT,
+        vector_size=vector_size,
+        window=window,
+        min_count=min_count,
         workers=1,
         sg=sg,
         seed=SEED,
@@ -70,9 +99,9 @@ def _train_word2vec_model(
     model.build_vocab(sentences)
     if not model.wv.key_to_index:
         raise ValueError(
-            f"No tokens meet min_count={MIN_COUNT}; provide a larger training corpus."
+            f"No tokens meet min_count={min_count}; provide a larger training corpus."
         )
-    model.train(sentences, total_examples=model.corpus_count, epochs=W2V_EPOCHS)
+    model.train(sentences, total_examples=model.corpus_count, epochs=epochs)
     model_path = Path(save_path)
     model_path.parent.mkdir(parents=True, exist_ok=True)
     model.save(str(model_path))
@@ -178,6 +207,23 @@ def compare_word2vec_models(
     return comparison
 
 
-# Owner: Developer 2
-# TODO: Create embedding matrices
-# TODO: Align matrices with the shared Keras vocabulary
+def build_embedding_matrix(
+    vocabulary: Sequence[str],
+    word2vec_model: Word2Vec,
+    embedding_dim: int = EMBEDDING_DIM,
+) -> np.ndarray:
+    """Build an embedding matrix aligned with the Keras vocabulary."""
+    if not vocabulary:
+        raise ValueError("vocabulary must not be empty.")
+    if word2vec_model.vector_size != embedding_dim:
+        raise ValueError(
+            f"Expected Word2Vec vector_size={embedding_dim}, got {word2vec_model.vector_size}."
+        )
+
+    embedding_matrix = np.zeros((len(vocabulary), embedding_dim), dtype="float32")
+    for index, word in enumerate(vocabulary):
+        if word in ("", "[UNK]"):
+            continue
+        if word in word2vec_model.wv:
+            embedding_matrix[index] = word2vec_model.wv[word]
+    return embedding_matrix
