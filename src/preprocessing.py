@@ -1,18 +1,9 @@
-import html
 import re
-import unicodedata
 
-
-def normalize_text(text: str) -> str:
-    """Normalize text consistently for training and inference"""
-
-    if not isinstance(text, str):
-        raise TypeError(f"text must be str, got {type(text).__name__}")
-
-    text = html.unescape(text)
-    text = unicodedata.normalize("NFKC", text).lower()
+def normalize_text(text):
+    text = text.lower()
     text = re.sub(r"[^\w\s]|_", " ", text)
-    return re.sub(r"\s+", " ", text).strip()
+    return " ".join(text.split())
 
 
 # Owners: Developer 1 and Developer 2
