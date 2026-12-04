@@ -2,26 +2,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Dataset
 DATASET_NAME = "SetFit/ag_news"
 SEED = 42
 VALIDATION_SIZE = 0.10
 
-# NLP parameters
 VOCAB_SIZE = 20000
 EMBEDDING_DIM = 100
 MAX_LENGTH = 128
 
-# Training parameters
 BATCH_SIZE = 128
 EPOCHS = 10
 
-# Word2Vec parameters
 WINDOW = 5
 MIN_COUNT = 2
 W2V_EPOCHS = 10
 
-# Classes
 NUM_CLASSES = 4
 
 LABELS = {
@@ -31,7 +26,6 @@ LABELS = {
     3: "Sci/Tech"
 }
 
-# Paths
 DATA_DIR = ROOT / "data"
 RAW_DATA_DIR = DATA_DIR / "raw"
 PROCESSED_DATA_DIR = DATA_DIR / "processed"
