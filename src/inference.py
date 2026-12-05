@@ -75,12 +75,19 @@ def load_preprocessing_artifacts(
 ) -> tuple[list[str], int]:
     """Load the saved vocabulary list and sequence max_length."""
     path = Path(vectorizer_path)
+    if not path.is_file() and path == VOCABULARY_PATH:
+        alternate_path = path.with_name("ag_news_vectorizer.json")
+        if alternate_path.is_file():
+            path = alternate_path
     if not path.is_file():
         raise FileNotFoundError(f"Preprocessing artifacts not found: {path}")
 
     data = json.loads(path.read_text(encoding="utf-8"))
     vocabulary = data.get("vocabulary")
     max_length = data.get("max_length")
+
+    if max_length is None:
+        max_length = data.get("config", {}).get("output_sequence_length")
 
     if not isinstance(vocabulary, list) or not vocabulary or not all(
         isinstance(token, str) for token in vocabulary

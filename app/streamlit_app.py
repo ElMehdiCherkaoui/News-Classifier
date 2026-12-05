@@ -10,7 +10,6 @@ if str(ROOT) not in sys.path:
 
 from src.config import FINAL_MODEL_PATH, VOCABULARY_PATH
 from src.inference import (
-    find_saved_model,
     load_preprocessing_artifacts,
     load_saved_model,
     predict_article,
@@ -31,7 +30,7 @@ st.write(
 
 @st.cache_resource
 def load_artifacts():
-    model_path = find_saved_model()
+    model_path = ROOT / "models" / "final" / "best_news_classifier.keras"
     model = load_saved_model(model_path)
     vocabulary, max_length = load_preprocessing_artifacts()
     return model, vocabulary, max_length, model_path
